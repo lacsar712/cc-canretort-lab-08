@@ -11,39 +11,66 @@
   <main class="can-main">
     <header class="can-head">
       <h1>出库合格单</h1>
-      <p class="muted">草稿合格单不得冒充已签发；已签发禁回改草稿</p>
+      <p class="muted">草稿合格单不得冒充已签发；拒因留在合格单条，草稿纹章保持银灰；签发须经联读席抬签，已签发禁回改草稿</p>
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
     <section class="card">
-      <div class="card-head"><h2>釜内数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head">
+        <h2>合格单分轨（行级纹章为准）</h2>
+        <button type="button" id="btn-refresh">刷新</button>
+      </div>
+      <div class="filter-tabs" id="track-filters">
+        <button type="button" class="tab active" data-filter="all">全部现行</button>
+        <button type="button" class="tab" data-filter="draft">草稿轨</button>
+        <button type="button" class="tab" data-filter="issued">已签发轨</button>
+      </div>
       <div id="data-table"></div>
+      <p class="muted" style="margin-bottom:0">列表逐行对读：❖ 纹章色调只取本行状态；草稿行不会因批次齐套或同批正式单而涂成签绿。</p>
     </section>
+
     <section class="card">
-      <h2>本工序写入</h2>
-      <form id="action-form" class="grid-form" data-write-only>
-        <label>合格单号<input name="cert_no" type="text" required /></label>
-        <label>装罐批号<input name="batch_no" type="text" required /></label>
-        <label>F0引用<input name="f0_ref" type="text" required /></label>
-        <label>状态<input name="status" type="text" required /></label>
-        <label>备注<input name="note" type="text" /></label>
-        <button type="submit" data-write-only>提交写入</button>
-      </form>
+      <h2>合格单详情 · 草稿/签发对读</h2>
+      <div id="cert-detail" class="cert-detail"><p class="muted">点击列表行内「详情」，在此核对纹章、拒因、角标绑定与签发时间；草稿态详情保持草稿灰，不改色。</p></div>
     </section>
+
+    <section class="card">
+      <h2>本工序写入（新建即草稿纹章）</h2>
+      <form id="action-form" class="grid-form" data-write-only>
+        <label>合格单号<input name="cert_no" type="text" placeholder="例如 CERT-景迈03" required /></label>
+        <label>装罐批号<input name="batch_no" type="text" placeholder="例如 BATCH-景迈03" required /></label>
+        <label>F0引用<input name="f0_ref" type="text" placeholder="例如 F0-JM03" required /></label>
+        <label>备注<input name="note" type="text" /></label>
+        <input type="hidden" name="status" value="草稿" />
+        <button type="submit" data-write-only>写入草稿合格单</button>
+      </form>
+      <p class="muted">新单一律为「草稿」；命运由联读席签发（七闸齐套＋占用锁＋票夹）裁定，本表单不能直接写已签发。</p>
+    </section>
+
     <section class="card">
       <h2>工序汇总</h2>
       <pre id="summary-box" class="mono"></pre>
       <p class="muted">主链：装罐批 → 排气封口 → 杀菌釜曲线 → F0累计 → 冷却减压 → 商检抽样 → 保温试验 → 出库合格单</p>
     </section>
+
     <section class="card">
-      <h2>杀菌釜联读</h2>
+      <h2>杀菌釜联读（联读席签发闸）</h2>
       <div class="row">
-        <label>装罐批号<input id="cross-batch" placeholder="例如 PILE-勐海03" /></label>
+        <label>装罐批号<input id="cross-batch" placeholder="例如 BATCH-景迈03" /></label>
         <button type="button" id="btn-cross">联读</button>
+        <button type="button" id="btn-issue-jingmai" class="btn-ghost">对景迈03草稿执行联读抬签</button>
       </div>
       <pre id="cross-out" class="mono"></pre>
       <div id="readiness-box" class="muted" style="margin-top:10px"></div>
     </section>
+
+    <section class="card">
+      <h2>归档屉 · 旧影（只读）</h2>
+      <div id="archive-table"><p class="muted">加载中…</p></div>
+      <p class="muted" style="margin-bottom:0">草稿偷抬签留下的旁路影沉此屉：状态与草稿纹章不变，分轨只读，不得再抬签。</p>
+    </section>
+
     <section class="card">
       <h2>阻断队列（只读）</h2>
       <div id="triage-hint" class="muted">加载中…</div>

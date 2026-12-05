@@ -1,0 +1,245 @@
+{
+  "data_dir": "/tmp/cr08_jingmai_data",
+  "passed": 34,
+  "failed": 0,
+  "rows": [
+    {
+      "stage": "装罐批",
+      "item": "batch_no=BATCH-景迈03 状态",
+      "actual": "齐套",
+      "expected": "齐套",
+      "ok": true
+    },
+    {
+      "stage": "装罐批",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "排气封口",
+      "item": "vent_no=VT-JM03 状态",
+      "actual": "正式排气",
+      "expected": "正式排气",
+      "ok": true
+    },
+    {
+      "stage": "排气封口",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "杀菌釜曲线",
+      "item": "curve_no=CV-JM03 状态",
+      "actual": "已闭档",
+      "expected": "已闭档",
+      "ok": true
+    },
+    {
+      "stage": "杀菌釜曲线",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "F0累计",
+      "item": "f0_no=F0-JM03 状态",
+      "actual": "已达标",
+      "expected": "已达标",
+      "ok": true
+    },
+    {
+      "stage": "F0累计",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "冷却减压",
+      "item": "cool_no=CL-JM03 状态",
+      "actual": "已稳温",
+      "expected": "已稳温",
+      "ok": true
+    },
+    {
+      "stage": "冷却减压",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "商检抽样",
+      "item": "insp_no=QC-JM03 状态",
+      "actual": "已过",
+      "expected": "已过",
+      "ok": true
+    },
+    {
+      "stage": "商检抽样",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "保温试验",
+      "item": "incu_no=HB-JM03 状态",
+      "actual": "已通过",
+      "expected": "已通过",
+      "ok": true
+    },
+    {
+      "stage": "保温试验",
+      "item": "批号串联",
+      "actual": "BATCH-景迈03",
+      "expected": "BATCH-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "F0累计",
+      "item": "F0 最小值达标",
+      "actual": "15.6",
+      "expected": ">= 12.0",
+      "ok": true
+    },
+    {
+      "stage": "出库合格单",
+      "item": "正本状态",
+      "actual": "已签发",
+      "expected": "已签发",
+      "ok": true
+    },
+    {
+      "stage": "出库合格单",
+      "item": "正本现行轨 archived",
+      "actual": "0",
+      "expected": "0",
+      "ok": true
+    },
+    {
+      "stage": "出库合格单",
+      "item": "正本纹章键",
+      "actual": "issued",
+      "expected": "issued",
+      "ok": true
+    },
+    {
+      "stage": "出库合格单",
+      "item": "签发函改绑草稿角标帖",
+      "actual": "draft:CERT-景迈03",
+      "expected": "draft:CERT-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "出库合格单",
+      "item": "签发时间已落",
+      "actual": "2026-12-04T23:38:38+08:00",
+      "expected": "非空 ISO 时间",
+      "ok": true
+    },
+    {
+      "stage": "出库合格单",
+      "item": "签发后拒因清空",
+      "actual": "''",
+      "expected": "''",
+      "ok": true
+    },
+    {
+      "stage": "跨表账实",
+      "item": "合格单 F0 引用 == F0 累计单号",
+      "actual": "F0-JM03",
+      "expected": "F0-JM03",
+      "ok": true
+    },
+    {
+      "stage": "分轨唯一",
+      "item": "本批现行已签发合格单数",
+      "actual": "1",
+      "expected": "1",
+      "ok": true
+    },
+    {
+      "stage": "签发切流票夹",
+      "item": "正本 issued 票张数",
+      "actual": "1",
+      "expected": "1",
+      "ok": true
+    },
+    {
+      "stage": "签发切流票夹",
+      "item": "草稿纹章键捺入票夹",
+      "actual": "draft:CERT-景迈03",
+      "expected": "draft:CERT-景迈03",
+      "ok": true
+    },
+    {
+      "stage": "审计账册",
+      "item": "action=issue 条数",
+      "actual": "1",
+      "expected": "1",
+      "ok": true
+    },
+    {
+      "stage": "旧影归档屉",
+      "item": "影状态保持草稿",
+      "actual": "草稿",
+      "expected": "草稿",
+      "ok": true
+    },
+    {
+      "stage": "旧影归档屉",
+      "item": "影已归档 archived=1",
+      "actual": "1",
+      "expected": "1",
+      "ok": true
+    },
+    {
+      "stage": "旧影归档屉",
+      "item": "影草稿纹章键保持",
+      "actual": "draft:CERT-景迈03-影",
+      "expected": "draft:CERT-景迈03-影",
+      "ok": true
+    },
+    {
+      "stage": "服务层对读",
+      "item": "list_issued 单号序列",
+      "actual": "['CERT-景迈03']",
+      "expected": "['CERT-景迈03']",
+      "ok": true
+    },
+    {
+      "stage": "服务层对读",
+      "item": "归档屉可见草稿影",
+      "actual": "True",
+      "expected": "True",
+      "ok": true
+    },
+    {
+      "stage": "服务层对读",
+      "item": "归档影徽章色调",
+      "actual": "draft",
+      "expected": "draft（银灰）",
+      "ok": true
+    },
+    {
+      "stage": "服务层对读",
+      "item": "归档影不在现行列表",
+      "actual": "True",
+      "expected": "True",
+      "ok": true
+    },
+    {
+      "stage": "服务层对读",
+      "item": "正本徽章色调/样式",
+      "actual": "('issued', 'seal-issued')",
+      "expected": "('issued', 'seal-issued')",
+      "ok": true
+    }
+  ]
+}

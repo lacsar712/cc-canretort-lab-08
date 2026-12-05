@@ -1,5 +1,6 @@
 window.CR = {
   tokenKey: "canretort_token",
+  currentUser: null,
   getToken() {
     try { return sessionStorage.getItem(this.tokenKey) || ""; } catch (_) { return ""; }
   },
@@ -40,6 +41,7 @@ window.CR = {
     }
     const banner = document.getElementById("session-banner");
     if (banner) banner.textContent = me.user.username + " · " + me.user.role + (title ? " · " + title : "");
+    this.currentUser = me.user;
     if (me.user.role !== "dispatcher") {
       document.querySelectorAll("[data-write-only]").forEach((el) => {
         el.style.opacity = .5;
@@ -84,6 +86,28 @@ window.CR = {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
     return data;
+  },
+  esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  },
+  /* 行级纹章：色调权威来自服务端行内 badge（cert_svc.badge_of）。
+     草稿恒为 seal-draft 银灰，任何批次/邻表状态都不得把它改成签绿。 */
+  sealHTML(row) {
+    const b = (row && row.badge) || { tone: "draft", label: (row && row.status) || "草稿纹章", cls: "seal-draft" };
+    const arch = row && Number(row.archived) === 1 ? " 归档只读" : "";
+    return `<span class="seal ${this.esc(b.cls || "seal-draft")}" data-tone="${this.esc(b.tone || "draft")}">` +
+      `❖ ${this.esc(b.label || "纹章")}${this.esc(arch)}</span>`;
+  },
+  statusChip(status) {
+    const s = String(status || "");
+    const good = ["已签发", "已通过", "已过", "已达标", "已闭档", "已稳温", "正式排气", "齐套", "已出库"];
+    const bad = ["草稿", "失败", "未过", "未达", "试排", "作废", "待抽", "进行中", "杀菌中", "降压中", "待开", "未计"];
+    let cls = "chip";
+    if (good.includes(s)) cls += " ok";
+    else if (bad.includes(s)) cls += " warn";
+    return `<span class="${cls}">${this.esc(s || "未知")}</span>`;
   },
   renderTable(el, rows, prefer) {
     if (!el) return;

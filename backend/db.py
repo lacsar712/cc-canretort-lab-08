@@ -53,8 +53,25 @@ CREATE TABLE IF NOT EXISTS hold_incubation(
 CREATE TABLE IF NOT EXISTS out_cert(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   cert_no TEXT NOT NULL, batch_no TEXT NOT NULL, f0_ref TEXT NOT NULL,
-  status TEXT NOT NULL, note TEXT, actor TEXT, created_at TEXT, updated_at TEXT
+  status TEXT NOT NULL, note TEXT, actor TEXT, created_at TEXT, updated_at TEXT,
+  reject_reason TEXT NOT NULL DEFAULT '',
+  emblem_key TEXT NOT NULL DEFAULT '',
+  corner_ref TEXT NOT NULL DEFAULT '',
+  archived INTEGER NOT NULL DEFAULT 0,
+  issued_at TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS cert_issue_ticket(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cert_id INTEGER NOT NULL,
+  cert_no TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  draft_emblem_key TEXT NOT NULL DEFAULT '',
+  outcome TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  actor TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cert_ticket_cert ON cert_issue_ticket(cert_id, outcome);
 CREATE TABLE IF NOT EXISTS audit_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   table_name TEXT, row_id INTEGER, action TEXT, detail TEXT, actor TEXT, created_at TEXT
@@ -73,9 +90,39 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    """旧库补列 + 草稿纹章键回填（幂等）。"""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(out_cert)").fetchall()}
+    additions = {
+        "reject_reason": "TEXT NOT NULL DEFAULT ''",
+        "emblem_key": "TEXT NOT NULL DEFAULT ''",
+        "corner_ref": "TEXT NOT NULL DEFAULT ''",
+        "archived": "INTEGER NOT NULL DEFAULT 0",
+        "issued_at": "TEXT NOT NULL DEFAULT ''",
+    }
+    for name, decl in additions.items():
+        if name not in cols:
+            conn.execute(f"ALTER TABLE out_cert ADD COLUMN {name} {decl}")
+    conn.execute(
+        "UPDATE out_cert SET emblem_key = CASE "
+        "WHEN status='已签发' THEN 'issued' "
+        "WHEN status='作废' THEN 'void' "
+        "ELSE 'draft:' || cert_no END "
+        "WHERE emblem_key IS NULL OR emblem_key = ''"
+    )
+    # 依赖新列 archived 的索引在补列之后创建（旧库迁移安全）
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_out_cert_batch_status "
+        "ON out_cert(batch_no, status, archived)"
+    )
+
+
 def ensure_db() -> None:
     with connect() as conn:
-        conn.executescript(SCHEMA)
+        # 整份 DDL 包在一个事务里：避免 executescript 逐条自动提交，
+        # 在 fsync 昂贵的挂载（9p/drvfs、容器 overlay）上把十几次落盘合并为一次。
+        conn.executescript("BEGIN;\n" + SCHEMA + "\nCOMMIT;")
+        _migrate(conn)
         conn.commit()
 
 

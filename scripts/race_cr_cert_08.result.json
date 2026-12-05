@@ -1,0 +1,70 @@
+{
+  "script": "scripts/race_cr_cert_08.py",
+  "label": "cr-f08-pub",
+  "ran_at": "2026-12-04T23:30:06+08:00",
+  "mode": "both",
+  "paths": [
+    {
+      "path": "service-threads",
+      "elapsed_s": 2.777,
+      "outcomes": [
+        {
+          "end": "A",
+          "result": "ok",
+          "status": "已签发",
+          "badge": "issued"
+        },
+        {
+          "end": "B",
+          "result": "rejected",
+          "error_type": "CertIssueOccupied",
+          "error": "同窗抬签占用：合格单 CERT-景迈03 已签发，账册占用锁拒绝并写"
+        }
+      ],
+      "counts": {
+        "issued_rows_for_cert": 1,
+        "tickets_by_outcome": {
+          "issued": 1,
+          "occupied": 1
+        },
+        "issue_audits": 1
+      },
+      "exactly_one_winner": true
+    },
+    {
+      "path": "http-dual-post",
+      "base": "http://127.0.0.1:13891",
+      "elapsed_s": 2.482,
+      "outcomes": [
+        {
+          "end": "A",
+          "http_status": 200,
+          "code": null,
+          "ok": true,
+          "error": ""
+        },
+        {
+          "end": "B",
+          "http_status": 409,
+          "code": "occupied",
+          "ok": false,
+          "error": "同窗抬签占用：合格单 CERT-景迈03 已签发，账册占用锁拒绝并写"
+        }
+      ],
+      "sequential_reissue": {
+        "http_status": 409,
+        "code": "occupied"
+      },
+      "counts": {
+        "issued_rows_for_cert": 1,
+        "tickets_by_outcome": {
+          "issued": 1,
+          "occupied": 2
+        },
+        "issue_audits": 1
+      },
+      "exactly_one_winner": true
+    }
+  ],
+  "verdict": "PASS：双路均恰好一端落签，账册无并写、已签发不增生"
+}

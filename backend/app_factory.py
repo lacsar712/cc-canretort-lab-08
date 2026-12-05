@@ -2,6 +2,7 @@
 """罐头杀菌釜台 · aiohttp 多 HTML 真翻页 + JSON API。"""
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ from auth import ensure_users, login, user_of
 from db import ensure_db
 from seed import seed_data
 from session_util import COOKIE, current_user, require_login, require_write
-from services import batch_gate
+from services import batch_gate, cert_svc
 from services.policy import policy_bundle
 
 FRONTEND = Path(os.environ.get("CANRETORT_FRONTEND") or str(Path(__file__).resolve().parents[1] / "frontend"))
@@ -125,6 +126,48 @@ async def api_board(request: web.Request) -> web.Response:
     return json_response(batch_gate.board())
 
 
+async def api_cert_archive_list(request: web.Request) -> web.Response:
+    require_login(request)
+    return json_response({"items": cert_svc.list_archive()})
+
+
+async def api_cert_issue(request: web.Request) -> web.Response:
+    """联读席签发：唯一把合格单抬成已签发的 HTTP 口。
+
+    阻塞式 SQLite 占用锁事务放到线程池，使同窗两路 HTTP 抢抬签也能真并发争用锁。
+    """
+    u = require_write(request)
+    item_id = int(request.match_info["item_id"])
+    await read_json(request)  # 允许空/任意 body；行为以会话角色与服务端闸为准
+    loop = asyncio.get_running_loop()
+    try:
+        item = await loop.run_in_executor(
+            None, lambda: batch_gate.joint_issue_cert(item_id, u["username"])
+        )
+    except cert_svc.CertIssueOccupied as e:
+        return json_response(
+            {"error": str(e), "code": "occupied", "item": e.item}, status=409
+        )
+    except cert_svc.CertIssueBlocked as e:
+        return json_response(
+            {"error": str(e), "code": "blocked", "reject_reason": e.reason, "item": e.item},
+            status=422,
+        )
+    except ValueError as e:
+        return web.HTTPBadRequest(text=json.dumps({"error": str(e)}, ensure_ascii=False))
+    return json_response({"ok": True, "item": item})
+
+
+async def api_cert_archive(request: web.Request) -> web.Response:
+    u = require_write(request)
+    item_id = int(request.match_info["item_id"])
+    try:
+        item = cert_svc.archive_cert(item_id, u["username"])
+    except ValueError as e:
+        raise web.HTTPBadRequest(text=json.dumps({"error": str(e)}, ensure_ascii=False)) from e
+    return json_response({"ok": True, "item": item})
+
+
 def api_list_factory(slug: str):
     async def _h(request: web.Request):
         require_login(request)
@@ -217,6 +260,10 @@ def create_app() -> web.Application:
     app.router.add_get("/api/gate/snapshot", api_snapshot)
     app.router.add_get("/api/gate/triage", api_triage)
     app.router.add_get("/api/gate/board", api_board)
+    # CR-F08 联读席签发 / 归档屉（合格单专用，优先于通用状态口）
+    app.router.add_get("/api/certificates/archive", api_cert_archive_list)
+    app.router.add_post("/api/certificates/{item_id}/issue", api_cert_issue)
+    app.router.add_post("/api/certificates/{item_id}/archive", api_cert_archive)
     app.router.add_get("/static/{path:.*}", static_handler)
     for slug in API_MAP:
         app.router.add_get(f"/api/{slug}", api_list_factory(slug))

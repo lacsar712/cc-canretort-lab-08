@@ -1,10 +1,50 @@
 # -*- coding: utf-8 -*-
-"""罐头杀菌釜台 · 商检抽样（杀菌釜主链，非冷链扣留/窑火/纺织/茶叶同骨）。"""
+"""罐头杀菌釜台 · 商检抽样（杀菌釜主链，非冷链扣留/窑火/纺织/茶叶同骨）。
+
+CR-F08：商检旁证只认真实 qc_inspection 行自身状态；不得因为同批 out_cert
+已签发就回涂“商检已过”的假绿。联读席签发经 :func:`inspection_evidence` 取旁证。
+"""
 from __future__ import annotations
 
 from typing import Any
 
 from db import audit, connect, now_iso
+
+
+def inspection_evidence(batch_no: str) -> dict[str, Any]:
+    """商检旁证：该批次最新一条商检抽样的行级真相。
+
+    passed 仅当 qc_inspection.status=='已过'；缺记录/未过一律 False 并给原因。
+    不读取 out_cert、不读取批次签发状态——杜绝跨表假绿。
+    """
+    batch_no = str(batch_no or "")
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM qc_inspection WHERE batch_no=? ORDER BY id DESC LIMIT 1",
+            (batch_no,),
+        ).fetchone()
+    if not row:
+        return {
+            "batch_no": batch_no,
+            "present": False,
+            "passed": False,
+            "insp_no": None,
+            "status": None,
+            "sample_n": None,
+            "reason": "商检抽样记录缺失：冷却稳温后须先完成商检抽样且判定「已过」",
+        }
+    r = dict(row)
+    status = str(r.get("status") or "")
+    passed = status == "已过"
+    return {
+        "batch_no": batch_no,
+        "present": True,
+        "passed": passed,
+        "insp_no": r.get("insp_no"),
+        "status": status,
+        "sample_n": r.get("sample_n"),
+        "reason": "" if passed else f"商检状态为「{status or '未知'}」，须为「已过」方可旁证合格单签发",
+    }
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
